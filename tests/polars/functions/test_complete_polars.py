@@ -469,3 +469,40 @@ def test_complete_3(fill_df):
         fill_df.complete("group", sort=True).sort("group"),
         fill_df.sort("group"),
     )
+
+
+@pytest.mark.parametrize("fill_value", [None, 0])
+def test_complete_null_key(fill_value):
+    """A null key still identifies an existing row."""
+    df = pl.DataFrame({"region": ["n", None], "year": [1, 2], "sales": [10, 40]})
+    result = df.complete("region", "year", fill_value=fill_value, sort=True)
+    expected = pl.DataFrame(
+        {
+            "region": [None, None, "n", "n"],
+            "year": [1, 2, 1, 2],
+            "sales": [fill_value, 40, 10, fill_value],
+        }
+    )
+    assert_frame_equal(result, expected)
+
+
+def test_complete_null_group_lazy():
+    """Filling new rows should preserve observations in the null group."""
+    df = pl.DataFrame(
+        {"group": [None, None, "b"], "x": [1, 2, 1], "y": [1, 2, 1], "v": [5, None, 7]}
+    )
+    result = (
+        df.lazy()
+        .complete("x", "y", by="group", fill_value=0, explicit=False)
+        .collect()
+        .sort("group", "x", "y")
+    )
+    expected = pl.DataFrame(
+        {
+            "group": [None, None, None, None, "b"],
+            "x": [1, 1, 2, 2, 1],
+            "y": [1, 2, 1, 2, 1],
+            "v": [5, 0, 0, None, 7],
+        }
+    )
+    assert_frame_equal(result, expected)

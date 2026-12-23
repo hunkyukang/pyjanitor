@@ -645,6 +645,7 @@ def _complete(
             df,
             on=_columns,
             how="left",
+            nulls_equal=True,
             coalesce=True,
             maintain_order=maintain_order,
         )
@@ -654,6 +655,7 @@ def _complete(
         df,
         on=_columns,
         how="left",
+        nulls_equal=True,
         coalesce=True,
         maintain_order=maintain_order,
     )
